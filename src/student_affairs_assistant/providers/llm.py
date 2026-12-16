@@ -14,14 +14,20 @@ Nothing in this project requires an API key to run or to test.
 
 from __future__ import annotations
 
-import os
 import re
 from dataclasses import dataclass
-from typing import Protocol
+from typing import TYPE_CHECKING, Protocol
 
+from student_affairs_assistant.core.errors import ProviderUnavailableError
+from student_affairs_assistant.core.logging import get_logger
 
-class ProviderError(Exception):
-    """The LLM provider failed (network, auth, timeout, ...)."""
+if TYPE_CHECKING:
+    from student_affairs_assistant.core.config import Settings
+
+logger = get_logger(__name__)
+
+# Backwards-compatible name; converted to HTTP 502 by api/errors.py.
+ProviderError = ProviderUnavailableError
 
 
 @dataclass(frozen=True)
@@ -91,6 +97,7 @@ class OpenAIProvider:
     def __init__(self, api_key: str, model: str, timeout_seconds: float) -> None:
         from openai import OpenAI  # imported lazily: mock mode needs no SDK call
 
+        # The ONE timeout for the whole LLM call.
         self._client = OpenAI(api_key=api_key, timeout=timeout_seconds)
         self._model = model
         self._timeout_seconds = timeout_seconds
@@ -101,7 +108,6 @@ class OpenAIProvider:
         try:
             response = self._client.chat.completions.create(
                 model=self._model,
-                timeout=self._timeout_seconds,  # the one timeout
                 messages=[
                     {
                         "role": "system",
@@ -123,17 +129,24 @@ class OpenAIProvider:
         return content
 
 
-def build_llm_provider_from_env() -> LLMProvider:
-    """Session 1 factory: read the key from the environment.
+def build_llm_provider(settings: "Settings") -> LLMProvider:
+    """One provider class chosen from validated settings (Session 2).
 
-    No key -> mock provider (project still runs). Key -> OpenAI.
-    Session 2 replaces this with validated pydantic-settings.
+    No API key -> mock provider (the default; nothing requires a key).
+    Key present in .env -> OpenAI provider with the one timeout.
+    The key itself is never logged.
     """
-    api_key = os.getenv("OPENAI_API_KEY", "").strip()
-    if not api_key:
+    if not settings.use_openai:
+        logger.info("llm_provider_selected", provider="mock", reason="no_api_key")
         return MockLLMProvider()
+    logger.info(
+        "llm_provider_selected",
+        provider="openai",
+        model=settings.openai_model,
+        timeout_seconds=settings.llm_timeout_seconds,
+    )
     return OpenAIProvider(
-        api_key=api_key,
-        model=os.getenv("OPENAI_MODEL", "gpt-4o-mini"),
-        timeout_seconds=float(os.getenv("LLM_TIMEOUT_SECONDS", "30")),
+        api_key=settings.openai_api_key.strip(),
+        model=settings.openai_model,
+        timeout_seconds=settings.llm_timeout_seconds,
     )
