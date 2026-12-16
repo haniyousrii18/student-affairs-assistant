@@ -5,7 +5,7 @@ Contract (every status code): docs/contract.md
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Request, status
+from fastapi import APIRouter, Depends, File, Request, UploadFile, status
 
 from student_affairs_assistant.api.deps import (
     get_ask_service,
@@ -16,12 +16,15 @@ from student_affairs_assistant.api.schemas import (
     AskRequest,
     AskResponse,
     Citation,
+    DocumentListResponse,
+    DocumentResponse,
     HealthResponse,
     ServiceRequestCreate,
     ServiceRequestResponse,
 )
 from student_affairs_assistant.services.ask import AskService
 from student_affairs_assistant.services.documents import DocumentService
+from student_affairs_assistant.services.models import DocumentRecord
 from student_affairs_assistant.services.service_requests import (
     ServiceRequest,
     ServiceRequestService,
@@ -107,3 +110,58 @@ def get_service_request(
     service: ServiceRequestService = Depends(get_service_request_service),
 ) -> ServiceRequestResponse:
     return _request_response(service.get(tracking_id))
+
+
+def _document_response(record: DocumentRecord) -> DocumentResponse:
+    # stored_name (random disk name) is deliberately not exposed.
+    return DocumentResponse(
+        id=record.id,
+        name=record.name,
+        content_type=record.content_type,
+        size_bytes=record.size_bytes,
+        chunk_count=record.chunk_count,
+        page_count=record.page_count,
+        created_at=record.created_at,
+    )
+
+
+@router.post(
+    "/documents",
+    response_model=DocumentResponse,
+    status_code=status.HTTP_201_CREATED,
+    tags=["documents"],
+)
+async def upload_document(
+    file: UploadFile = File(...),
+    documents: DocumentService = Depends(get_document_service),
+) -> DocumentResponse:
+    # Read at most limit+1 bytes: enough for the service to reject
+    # oversize files with 413 without loading a huge file into memory.
+    data = await file.read(documents.max_upload_bytes + 1)
+    record = documents.process_upload(file.filename or "", data)
+    return _document_response(record)
+
+
+@router.get(
+    "/documents", response_model=DocumentListResponse, tags=["documents"]
+)
+def list_documents(
+    documents: DocumentService = Depends(get_document_service),
+) -> DocumentListResponse:
+    records = documents.list_documents()
+    return DocumentListResponse(
+        documents=[_document_response(record) for record in records],
+        total=len(records),
+    )
+
+
+@router.get(
+    "/documents/{document_id}",
+    response_model=DocumentResponse,
+    tags=["documents"],
+)
+def get_document(
+    document_id: str,
+    documents: DocumentService = Depends(get_document_service),
+) -> DocumentResponse:
+    return _document_response(documents.get_document(document_id))

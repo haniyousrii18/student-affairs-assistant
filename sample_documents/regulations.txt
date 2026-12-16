@@ -6,6 +6,8 @@ Attendance:
 A student must attend at least 75% of the lectures and sections of
 each course. A student whose absence exceeds 25% without an accepted
 excuse is deprived of the final exam of that course (حرمان).
+الحضور مطلوب بنسبة 75% على الأقل من المحاضرات والسكاشن، والغياب
+أكثر من 25% بدون عذر مقبول يؤدي إلى الحرمان من الامتحان النهائي.
 Medical excuses must be submitted to student affairs within one week
 of the absence, with a stamped medical report.
 

@@ -51,6 +51,21 @@ class AskResponse(BaseModel):
     citations: list[Citation]
 
 
+class DocumentResponse(BaseModel):
+    id: str
+    name: str
+    content_type: str
+    size_bytes: int
+    chunk_count: int
+    page_count: int | None = None
+    created_at: datetime
+
+
+class DocumentListResponse(BaseModel):
+    documents: list[DocumentResponse]
+    total: int
+
+
 class ServiceRequestCreate(BaseModel):
     student_name: str = Field(min_length=2, max_length=100)
     student_id: str = Field(pattern=r"^[A-Za-z0-9-]{4,20}$")

@@ -62,7 +62,8 @@ class MockLLMProvider:
     name = "mock"
 
     def generate(self, prompt: str, sources: list[SourceSnippet]) -> str:
-        arabic = bool(re.search(r"[\u0600-\u06FF]", prompt))
+        question = prompt.rsplit("Question:", 1)[-1]
+        arabic = bool(re.search(r"[\u0600-\u06FF]", question))
         if not sources:
             if arabic:
                 return (
