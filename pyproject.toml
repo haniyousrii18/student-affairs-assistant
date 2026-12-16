@@ -1,0 +1,16 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "hani-student-affairs-assistant"
+version = "0.1.0"
+description = "University student-affairs assistant: ask questions over student guide documents and create service requests with a tracking id."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "openai>=1.30",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/student_affairs_assistant"]

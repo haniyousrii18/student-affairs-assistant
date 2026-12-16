@@ -1,0 +1,22 @@
+# Secrets — created before the first commit (Session 1)
+.env
+.env.*
+!.env.example
+
+# Python / uv
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+*.egg-info/
+
+# Runtime data (uploaded documents are stored here at runtime)
+data/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

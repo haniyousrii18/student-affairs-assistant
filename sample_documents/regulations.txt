@@ -1,0 +1,27 @@
+University Regulations (SAMPLE - synthetic, for demo only)
+This is a synthetic sample document written for this project.
+It is NOT an official university regulation.
+
+Attendance:
+A student must attend at least 75% of the lectures and sections of
+each course. A student whose absence exceeds 25% without an accepted
+excuse is deprived of the final exam of that course (حرمان).
+Medical excuses must be submitted to student affairs within one week
+of the absence, with a stamped medical report.
+
+Exams:
+Final exams are held at the end of each semester according to the
+announced schedule. A student who misses a final exam with an
+accepted excuse may take a makeup exam in the following semester.
+Mobile phones are not allowed inside the exam hall.
+
+Grade Appeals:
+A student may appeal a course grade (تظلم) within two weeks after
+the results are announced. The appeal request is submitted to
+student affairs with a fee of 50 EGP per course, refunded if the
+grade changes. The appeal result is announced within one month.
+
+Academic Warning:
+A student whose cumulative GPA falls below 2.0 receives an academic
+warning (إنذار أكاديمي) and may register a maximum of 12 credit
+hours in the following semester until the GPA improves.
